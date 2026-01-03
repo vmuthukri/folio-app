@@ -9,4 +9,8 @@ plugins {
 
     // The version here MUST match the Kotlin version above (2.0.0)
     id("org.jetbrains.kotlin.plugin.compose") version "2.0.0" apply false
+
+    // KSP Plugin: The version MUST match the Kotlin version prefix (2.0.0)
+    id("com.google.devtools.ksp") version "2.0.0-1.0.22" apply false
+
 }
