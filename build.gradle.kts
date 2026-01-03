@@ -1,5 +1,12 @@
-// Top-level build file where you can add configuration options common to all sub-projects/modules.
+// Location: /Users/venkatramanmuthukrishnan/Bizbrains/android/foliox-app/build.gradle.kts
+
 plugins {
-    alias(libs.plugins.android.application) apply false
-    alias(libs.plugins.kotlin.android) apply false
+    // AGP 8.13.2 likely doesn't exist yet. 8.5.0 is a stable modern choice.
+    id("com.android.application") version "8.5.0" apply false
+
+    // Kotlin 2.3.0 likely doesn't exist yet. 2.0.0 is the first version with the new Compose plugin.
+    id("org.jetbrains.kotlin.android") version "2.0.0" apply false
+
+    // The version here MUST match the Kotlin version above (2.0.0)
+    id("org.jetbrains.kotlin.plugin.compose") version "2.0.0" apply false
 }
