@@ -205,15 +205,16 @@ fun EditMemberCard(
 
                 Button(
                     onClick = {
-                        onAuth(member.copy(
+                        val updatedMember = member.copy(
                             name = name,
                             relation = relation,
                             broker = broker,
                             apiKey = apiKey,
                             apiSecret = apiSecret,
-                            nickname = nickname,
-                            requestToken = requestToken // <--- Pass to Auth
-                        ))
+                            nickname = nickname
+                        )
+                        updatedMember.requestToken = requestToken
+                        onAuth(updatedMember)
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFAAD14)),
                     modifier = Modifier.fillMaxWidth()
@@ -228,15 +229,16 @@ fun EditMemberCard(
                 TextButton(onClick = onCancel) { Text("Cancel") }
                 Spacer(Modifier.width(8.dp))
                 Button(onClick = {
-                    onSave(member.copy(
+                    val updatedMember = member.copy(
                         name = name,
                         relation = relation,
                         broker = broker,
                         apiKey = apiKey,
                         apiSecret = apiSecret,
-                        nickname = nickname,
-                        requestToken = requestToken // <--- Pass to Save
-                    ))
+                        nickname = nickname
+                    )
+                    updatedMember.requestToken = requestToken
+                    onSave(updatedMember)
                 }) {
                     Text("Save")
                 }
