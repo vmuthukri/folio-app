@@ -14,19 +14,19 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.lang.reflect.Member
+import android.util.Log
 
 // UI State Definition
 data class SettingsUiState(
     val members: List<FamilyMemberEntity> = emptyList(),
     val isLoading: Boolean = false,
-    val editModeId: Int? = null // Changed to Int to match Room AutoGenerate ID
+    val editModeId: String? = null // Changed to String to match Room Entity ID
 ){
     /**
      * Encapsulated logic to check if a specific member is being edited.
      * This makes the check reusable and the logic is co-located with the data it operates on.
      */
-    fun isMemberInEditMode(member: Member): Boolean {
+    fun isMemberInEditMode(member: FamilyMemberEntity): Boolean {
         return editModeId == member.id
     }
 }
@@ -47,7 +47,7 @@ class FamilyViewModel(private val dao: FamilyDao) : ViewModel() {
 
     // --- Actions ---
 
-    fun startEditing(id: Int) {
+    fun startEditing(id: String) {
         _uiState.update { it.copy(editModeId = id) }
     }
 
@@ -90,15 +90,17 @@ class FamilyViewModel(private val dao: FamilyDao) : ViewModel() {
                         // Update the member object
                         memberToSave = member.copy(
                             otherData = newOtherData,
-                            isConnected = true,
-                            // Clear requestToken so we don't try to use it again (it's one-time use)
-                            requestToken = null
+                            isConnected = true
                         )
+                        // Clear requestToken so we don't try to use it again (it's one-time use)
+                        memberToSave.requestToken = null
+
                     } else {
                         // Optional: Handle API failure (log it or set error state)
                         println("API Error: ${response.errorBody()?.string()}")
                     }
                 }
+                Log.i("FamilyViewModel", "Saving member: ${member.name}")
 
                 // 5. Save to Local Database (Room)
                 dao.insertMember(memberToSave)
@@ -138,7 +140,7 @@ class FamilyViewModel(private val dao: FamilyDao) : ViewModel() {
     // This is called if you use Deep Linking (Browser redirects back to App)
     // For now, it just updates the DB with the token so the UI sees it.
     // The user will then click "Save" to trigger the API call above.
-    fun handleAuthCallback(memberId: Int, requestToken: String) {
+    fun handleAuthCallback(memberId: String, requestToken: String) {
         viewModelScope.launch(Dispatchers.IO) {
             // Find member, attach token, and update DB temporarily
             // This allows the "Edit" screen to pre-fill the token field
@@ -147,6 +149,8 @@ class FamilyViewModel(private val dao: FamilyDao) : ViewModel() {
                 // We don't save to DB here to avoid triggering logic,
                 // or we save strictly the token so the UI picks it up.
                 // For simplicity, we assume the UI handles the paste or deep link state.
+                member.requestToken = requestToken
+                dao.insertMember(member)
             }
         }
     }

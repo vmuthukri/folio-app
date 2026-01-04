@@ -15,7 +15,7 @@ interface FamilyDao {
 
     // Get a specific member (Used when you need to fetch before updating)
     @Query("SELECT * FROM family_members WHERE id = :id")
-    suspend fun getMemberById(id: Int): FamilyMemberEntity?
+    suspend fun getMemberById(id: String): FamilyMemberEntity?
 
     // Standard Insert/Update
     // If the ID exists, it replaces the row (updating the data)
